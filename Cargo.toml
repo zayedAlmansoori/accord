@@ -1,0 +1,27 @@
+[workspace]
+members = ["protocol", "gateway"]
+default-members = [".", "protocol", "gateway"]
+resolver = "2"
+
+[package]
+name = "accord7"
+version = "7.0.0-alpha.1"
+edition = "2021"
+
+[dependencies]
+accord-protocol = { path = "protocol" }
+accord-gateway = { path = "gateway" }
+anyhow = "1"
+hex = "0.4"
+serde_json = "1"
+tempfile = "3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[profile.release]
+strip = true
+
+[[example]]
+name = "accord-dispatch"
+path = "harness/dispatcher.rs"

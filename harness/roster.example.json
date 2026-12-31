@@ -1,0 +1,54 @@
+{
+  "agents": {
+    "kimi": {
+      "open": {
+        "argv": [
+          "ssh",
+          "-T",
+          "-o",
+          "BatchMode=yes",
+          "-o",
+          "StrictHostKeyChecking=yes",
+          "advisor-host",
+          "curl -fsS --config ~/.config/accord/connection.conf -X POST -H 'Content-Type: application/json' --data-binary @- 'http://127.0.0.1:4096/session?directory=/tmp'"
+        ],
+        "body": {
+          "title": "Independent advice",
+          "permission": [
+            {
+              "permission": "*",
+              "pattern": "*",
+              "action": "deny"
+            }
+          ]
+        }
+      },
+      "argv": [
+        "ssh",
+        "-T",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "advisor-host",
+        "curl -fsS --config ~/.config/accord/connection.conf -X POST -H 'Content-Type: application/json' --data-binary @- 'http://127.0.0.1:4096/session/{session}/message?directory=/tmp'"
+      ],
+      "body": {
+        "model": {
+          "providerID": "openrouter",
+          "modelID": "moonshotai/kimi-k3.1-pro"
+        }
+      },
+      "close": [
+        "ssh",
+        "-T",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "advisor-host",
+        "curl -fsS --config ~/.config/accord/connection.conf -X DELETE 'http://127.0.0.1:4096/session/{session}?directory=/tmp'"
+      ]
+    }
+  }
+}

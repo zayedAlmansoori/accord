@@ -1,0 +1,7 @@
+{
+  "python": "C:/Python312/python.exe",
+  "broker": "C:/path/to/accord/target/release/examples/accord-dispatch.exe",
+  "windows": "C:/path/to/codex.exe",
+  "claude": "C:/path/to/claude.exe",
+  "roster": "C:/path/to/private/roster.json"
+}
