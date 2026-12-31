@@ -12,6 +12,20 @@ This directory contains the Windows MCP service that coordinates Codex, Claude C
 
 The default open path records a ticket directly. The separate submit/poll path goes through [hub.py](hub.py) and [cycle.py](cycle.py). Hub counters cover only that path. Use the ledger for completed outcomes. Other modules support Socratic consultation, hybrid retrieval, procedure revisions, context caching, protected traces and local reports. The [learning experiments](../learning/) and passive observers are opt-in. Nothing here activates a production rollout.
 
+## Windows setup
+
+Run these commands from the repository root in PowerShell.
+
+| Command | Action |
+| --- | --- |
+| `.\setup.cmd` | Install missing prerequisites with WinGet, build the dispatcher and run local checks. |
+| `.\setup.cmd -DemoOnly` | Run the protocol demo only. |
+| `.\setup.ps1` | Use existing system prerequisites. |
+
+Full setup uses Rust, Visual Studio C++ Build Tools and Python 3.12. The C++ tools can require several gigabytes. If WinGet is unavailable, install the missing prerequisite shown in the error, reopen PowerShell and retry.
+
+Settings are stored in `%LOCALAPPDATA%\AccordAlpha`. Rerunning setup preserves them.
+
 ## Reproduce the offline checks
 
 Use Windows, PowerShell, Python 3.12 with pip, and a working Rust toolchain. From the repository root run these commands. The virtual environment stays outside the checkout.
