@@ -1,6 +1,6 @@
 # Accord advisor harness
 
-This directory contains the Windows MCP service that coordinates Codex, Claude Code and OpenCode. One client owns implementation. The other two advise independently. The [Rust protocol](../protocol/) and [gateway](../gateway/) have no dependency on this Python application.
+The MCP service connects Codex, Claude Code and OpenCode on Linux and Windows.
 
 ## How a consultation works
 
@@ -11,6 +11,17 @@ This directory contains the Windows MCP service that coordinates Codex, Claude C
 5. Call observe with an accurate sanitized outcome. Review the replies, retest any fixes, and call complete with a reusable lesson. Use inbox to recover the same ticket. A delivered suggestion does not automatically create a lesson. The client must close the loop. Failed work can create advisory warnings. A self-reported success is distinct from a verified receipt.
 
 The default open path records a ticket directly. The separate submit/poll path goes through [hub.py](hub.py) and [cycle.py](cycle.py). Hub counters cover only that path. Use the ledger for completed outcomes. Other modules support Socratic consultation, hybrid retrieval, procedure revisions, context caching, protected traces and local reports. The [learning experiments](../learning/) and passive observers are opt-in. Nothing here activates a production rollout.
+
+## Linux setup
+
+Follow the [Linux quickstart](../README.md#linux). For other distributions, install Git, a C compiler and linker, Rust with Cargo, and Python 3.12+ with venv and pip.
+
+| Command | Action |
+| --- | --- |
+| `sh setup.sh --advisors` | Build the dispatcher, install Python dependencies and run the offline checks. |
+| `sh setup.sh` | Run the Rust protocol demo only. |
+
+Settings live in `~/.local/share/accord`. Set `ACCORD_INSTALL_DIR` to an absolute path on a local filesystem to override it. Use a user-owned directory with mode `0700`. Run setup as your normal user. Rerunning preserves existing configuration and keys.
 
 ## Windows setup
 
@@ -28,7 +39,25 @@ Settings are stored in `%LOCALAPPDATA%\AccordAlpha`. Rerunning setup preserves t
 
 ## Reproduce the offline checks
 
-Use Windows, PowerShell, Python 3.12 with pip, and a working Rust toolchain. From the repository root run these commands. The virtual environment stays outside the checkout.
+### Linux
+
+From the repository root after setup:
+
+```sh
+root=${ACCORD_INSTALL_DIR:-"$HOME/.local/share/accord"}
+py="$root/venv/bin/python"
+broker="$root/build/release/examples/accord-dispatch"
+"$py" -B harness/smoke.py "$broker"
+"$py" -B harness/linux_check.py "$broker"
+state=$(mktemp -d)
+ACCORD_HUB_DATA="$state" ACCORD_STUDY_DIR="$state" "$py" -B -m unittest discover -s harness
+```
+
+The Linux check uses simulated advisors for consultation, feedback and recall after a restart.
+
+### Windows
+
+Run in PowerShell from the repository root.
 
 ```powershell
 $envDir = Join-Path $env:LOCALAPPDATA 'AccordAdvisorEnv'
@@ -43,13 +72,16 @@ Push-Location harness
 Pop-Location
 ```
 
-If CARGO_TARGET_DIR is set, use its release/examples directory instead. Run without Python optimization because the wrappers and checks use assertions. The smoke check round-trips multilingual text through the compiled gateway and launches a temporary named-pipe hub. It checks all three MCP clients and stops only its own test listener. It needs no provider account. The offline suite exercises the lifecycle with fixtures, including partial replies, review, recovery and persistence.
+If CARGO_TARGET_DIR is set, use its release/examples directory instead. Run without Python optimization because the wrappers and checks use assertions. The smoke check round-trips multilingual text through the compiled gateway and launches a temporary local hub. It checks all three MCP clients and stops only its own test listener. It needs no provider account. The offline suite exercises the lifecycle with fixtures, including partial replies, review, recovery and persistence.
 
 ## Connect your clients
 
-Run setup.cmd from the extracted project first. It leaves your clients untouched. The default settings folder is <code>%LOCALAPPDATA%\AccordAlpha</code>.
+Open the settings directory printed by setup.
 
-1. Open <code>state\local.json</code>. Confirm Python and broker paths, and supply any missing signed-in CLI paths. Review the model choices in worker.py before sending a proposal.
+- Linux · `~/.local/share/accord`
+- Windows · `%LOCALAPPDATA%\AccordAlpha`
+
+1. Open `state/local.json`. Set the absolute paths for Codex (`codex` on Linux, `windows` on Windows) and `claude`. Sign in to the CLIs you use under the same account.
 2. Choose the matching server definition in codex.server.json, claude.server.json or opencode.server.json. Each is a single server descriptor. Copy its command, arguments and environment into the client's MCP settings under **accord**. Some clients use TOML or a settings screen instead of JSON.
 3. Restart that client and call **status**. This checks the local service without querying a model. Listed roles indicate routing, not verified provider access.
 4. Configure only providers you intend to use. The optional remote OpenCode route requires a separate private roster and remote setup below. No roster or remote credential is installed automatically.
@@ -58,7 +90,7 @@ Keep the source folder in place. If you move it, update the bridge path in your 
 
 ## Manual configuration
 
-Use a private directory outside the checkout. Never commit live configuration. Start from the following templates and replace all example values before calling a provider.
+For manual Windows setup, copy the templates into a private directory outside the checkout.
 
 ```powershell
 $env:ACCORD_HUB_DATA = Join-Path $env:LOCALAPPDATA 'AccordAdvisor'
@@ -70,13 +102,13 @@ Copy-Item harness/roster.example.json "$env:ACCORD_HUB_DATA/roster.json" -Confir
 - Set python to the full interpreter path with dependencies and pythonw.exe alongside it. Set broker to the compiled example. Set windows and claude to the signed-in CLI executables. Set roster to the absolute private roster filename.
 - The OpenCode example assumes an existing SSH alias, a verified host key, an OpenCode endpoint reachable on that host and a private curl configuration there. Adapt the address and workspace to the deployment. Never put authentication headers in commands or a tracked file. Session creation must return a deny-all tool permission and an ID. The adapter checks the returned model, rejects tool parts and requests session deletion. Review provider billing before live consultations.
 - Register a local stdio MCP server named accord in each client. Use the exact interpreter path as command, arguments like `["-B","C:/path/to/accord/harness/bridge.py","codex"]`, and set ACCORD_HUB_DATA explicitly in the MCP server environment. Replace the final role with claude or opencode for the corresponding client. Some launchers filter inherited environment variables. Start in the intended project directory.
-- Use the same data path for every role on the same Windows account. For a supervised test run `& $py -B harness/hub.py serve` in a separate PowerShell window with that environment. The status tool can also start the listener on demand. Check that all three roles report the same PID. For optional user guidance see [INSTRUCTION.txt](INSTRUCTION.txt) and the [prompt hook](turn.py). Registration alone does not force clients to call the tools.
+- Use the same data path for every role on the same OS account. For a supervised test run `& $py -B harness/hub.py serve` in a separate PowerShell window with that environment. The status tool can also start the listener on demand. Check that all three roles report the same PID. For optional user guidance see [INSTRUCTION.txt](INSTRUCTION.txt) and the [prompt hook](turn.py). Registration alone does not force clients to call the tools.
 - With configured providers, check.py from this directory tests discovery and input rejection. Its optional --live switch sends synthetic requests and can incur usage. The live switch checks delivery only.
 
 ## Local data and boundaries
 
-Keep local.json, roster.json, credentials, SQLite files, auth.bin, reports and logs private. Default state location when unset is .local/standup at the repository root. ACCORD_STUDY_DIR redirects the feedback and procedure stores for experiments. It does not isolate the hub or provider configuration. Set both paths for isolation.
+Keep local.json, roster.json, credentials, SQLite files, auth.bin, reports and logs private. Without ACCORD_HUB_DATA the defaults are `~/.local/share/accord/state` on Linux and `.local/standup` in the checkout on Windows. ACCORD_STUDY_DIR redirects the feedback and procedure stores for experiments. It does not isolate the hub or provider configuration. Set both paths for isolation.
 
-Windows DPAPI protects event bodies and pipe messages for the current user. Other processes under that account can access them. The ledger seals event chains but cannot detect full database rollback. Provider histories have their own retention. The dispatcher executes trusted host commands. Never expose it as a public service or accept command configuration from a model.
+Linux uses authenticated Unix sockets and AES-GCM for event bodies and local messages. Keep the private state directory and its key files together. Anyone with a copy of both can read the records. Windows uses named pipes and DPAPI. Other processes under that account can access them. The ledger seals event chains but cannot detect full database rollback. Provider histories have their own retention. The dispatcher executes trusted host commands. Never expose it as a public service or accept command configuration from a model.
 
 This source package excludes private installation state, machine-specific monitoring jobs and historical project workloads. To disable a client, remove its MCP entry and optional hook. Preserve local state when upgrading.

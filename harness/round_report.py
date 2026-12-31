@@ -2,6 +2,7 @@
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
+from procedures import workspace
 import json,os,time,secrets,math,datetime,sqlite3
 from dispatch import key,enc,DATA
 from feedback import scope_of
@@ -117,5 +118,5 @@ def publish(log,project):
 
 if __name__=='__main__':
     from feedback import Ledger
-    project='local-'+key(str(Path.cwd().resolve()).casefold())[:24]
+    project=workspace()
     print(publish(Ledger(),project))

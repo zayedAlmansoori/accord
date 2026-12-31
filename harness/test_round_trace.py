@@ -1,4 +1,4 @@
-import asyncio,json,sys,tempfile,unittest,sqlite3
+import os,asyncio,json,sys,tempfile,unittest,sqlite3
 from unittest.mock import patch
 from contextlib import closing
 from pathlib import Path
@@ -84,6 +84,7 @@ def mock(argv,**kw):
     from test_round_trace import fake
     d=fake(v['config']['argv'][-2],'',180)
     return subprocess.CompletedProcess(argv,0,dispatch.enc(d).encode())
+import hub
 dispatch.DATA=dispatch.Path.cwd()
 dispatch.read=lambda p:dict(python=sys.executable,broker='stub')
 real=subprocess.run
@@ -94,7 +95,8 @@ subprocess.run=run
 sys.argv=['bridge.py','codex']
 runpy.run_module('bridge',run_name='__main__')
 """
-        params=StdioServerParameters(command=sys.executable,args=['-B','-c',boot,str(home)],cwd=str(self.folder))
+        from dispatch import DATA
+        params=StdioServerParameters(command=sys.executable,env={'ACCORD_HUB_DATA':str(DATA)},args=['-B','-c',boot,str(home)],cwd=str(self.folder))
         for index in range(2):
             async with stdio_client(params) as streams,ClientSession(*streams) as s:
                 await s.initialize()
@@ -113,7 +115,7 @@ runpy.run_module('bridge',run_name='__main__')
                     old=await request(s,'standup',proposal='Check timeouts',adaptive=False)
                     self.assertFalse(old['adaptive'])
         log=Ledger(self.folder/'study.sqlite')
-        project='local-'+key(str(self.folder.resolve()).casefold())[:24]
+        project='local-'+key(str(self.folder.resolve()).casefold() if os.name=='nt' else str(self.folder.resolve()))[:24]
         d=summarize(log,project)
         self.assertEqual(d['issues'],[])
         self.assertEqual(len(d['rounds']),1)

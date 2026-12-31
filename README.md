@@ -18,29 +18,28 @@
 
 ### Linux
 
-Linux supports the Rust dispatcher, gateway and protocol. The MCP advisor service requires Windows.
-
 On Ubuntu or Debian, install the prerequisites.
 
 ```sh
 sudo apt update
-sudo apt install build-essential ca-certificates curl git
+sudo apt install build-essential ca-certificates curl git python3-venv
 if ! command -v cargo >/dev/null; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
   . "$HOME/.cargo/env"
 fi
 ```
 
-Install the dispatcher and run the protocol check.
+Install Accord.
 
 ```sh
 git clone https://github.com/zayedAlmansoori/accord.git
 cd accord
-cargo install --locked --path . --example accord-dispatch
-sh setup.sh
+sh setup.sh --advisors
 ```
 
-Expected output: `Verified 65536 bytes with 33 bytes of framing`.
+When **Ready** appears, [connect your clients](harness/README.md#connect-your-clients).
+
+[Linux setup options](harness/README.md#linux-setup)
 
 ### Windows
 
@@ -58,7 +57,7 @@ One agent shares a plan with two independent advisors. It chooses which suggesti
 | --- | --- |
 | [Protocol](protocol/) | Messages, binary transfers and receipts |
 | [Gateway](gateway/) | Worker execution and [adapter negotiation](protocol/ACK.md) |
-| [Harness](harness/) | MCP service for Codex, Claude Code and OpenCode on Windows |
+| [Harness](harness/) | MCP service for Codex, Claude Code and OpenCode on Linux and Windows |
 | [Learning](learning/) | Offline experiments with saved lessons |
 
 ## How we tested

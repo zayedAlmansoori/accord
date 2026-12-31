@@ -3,7 +3,12 @@ from pathlib import Path
 from contextvars import ContextVar
 active_call=ContextVar('active_call',default=None)
 HOME=Path(__file__).resolve().parent
-DATA=Path(os.environ.get('ACCORD_HUB_DATA',HOME.parent/'.local'/'standup')).resolve()
+if sys.platform == 'linux':
+    from linux_host import private_dir, load_key
+    DATA = private_dir(Path(os.environ.get('ACCORD_HUB_DATA', Path.home()/'.local/share/accord/state')))
+    load_key(DATA, 'gateway.key')
+else:
+    DATA=Path(os.environ.get('ACCORD_HUB_DATA',HOME.parent/'.local'/'standup')).resolve()
 CONFIG=DATA/'local.json'
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def enc(o):return json.dumps(o,ensure_ascii=True,separators=(',',':'),sort_keys=True)
@@ -20,7 +25,8 @@ def ask(who,text,timeout=100,*,usage=False):
     status='dispatch_error'
     size=0
     try:
-        result=subprocess.run([info['broker']],input=buf,capture_output=True,timeout=timeout+11,creationflags=0x08000000)
+        result=subprocess.run([info['broker']],input=buf,capture_output=True,timeout=timeout+11,creationflags=0x08000000 if os.name=='nt' else 0,
+                              env=dict(os.environ,ACCORD6_KEY_FILE=str(DATA/'gateway.key')) if sys.platform=='linux' else None)
         size=len(result.stdout)
         if result.returncode:
             status='gateway_error'

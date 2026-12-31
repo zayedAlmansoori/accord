@@ -16,8 +16,7 @@ from cycle import Cycle
 from pitfalls import lookup,review
 from feedback import Ledger
 from pathlib import Path
-from dispatch import key
-from procedures import Procedures
+from procedures import Procedures,workspace
 import os
 directory=os.getenv('ACCORD_STUDY_DIR')
 if directory:
@@ -27,7 +26,7 @@ else:
     ledger=Ledger()
     library=Procedures()
 def current():
-    return 'local-'+key(str(Path.cwd().resolve()).casefold())[:24]
+    return workspace()
 def flow():
     return Cycle(who,current(),ledger,library)
 @server.tool(annotations=peer)

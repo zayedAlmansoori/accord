@@ -1,5 +1,5 @@
 """Local, revisioned task checklists. No procedure text is dispatched to peers."""
-import json,re,time,sqlite3,unicodedata
+import os,json,re,time,sqlite3,unicodedata
 from pathlib import Path
 from dispatch import DATA,key,enc
 from feedback import clean,need,scope_of,wrap,unwrap
@@ -14,7 +14,8 @@ def words(text):
     return {stem(w) for w in re.findall(r'[^\W_]+',unicodedata.normalize('NFKC',text).casefold())}
 def fingerprint(scope,name):return key(enc([scope,name]))
 def workspace():
-    return 'local-'+key(str(Path.cwd().resolve()).casefold())[:24]
+    path = str(Path.cwd().resolve())
+    return 'local-'+key(path.casefold() if os.name=='nt' else path)[:24]
 def valid_name(name):
     need(isinstance(name,str) and re.fullmatch('[a-z][a-z0-9-]{2,55}',name),'use a generic lowercase task-step slug')
     return name

@@ -58,7 +58,7 @@ def run(metrics=None):
     env=dict(os.environ,CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1',ANTHROPIC_SMALL_FAST_MODEL='claude-opus-5-6',CLAUDE_CODE_SUBAGENT_MODEL='claude-opus-5-6',ACCORD_INTERNAL='1')
     if who=='codex':
         model='gpt-6.3-astra'
-        args=[c['windows'],'exec','--ignore-user-config','--ephemeral','--skip-git-repo-check','--sandbox','read-only','--disable','shell_tool','--disable','unified_exec','--disable','multi_agent','--disable','plugins','--disable','apps','--disable','hooks','-m',model,'-']
+        args=[c.get('codex') or c.get('windows'),'exec','--ignore-user-config','--ephemeral','--skip-git-repo-check','--sandbox','read-only','--disable','shell_tool','--disable','unified_exec','--disable','multi_agent','--disable','plugins','--disable','apps','--disable','hooks','-m',model,'-']
     else:
         assert who=='claude'
         model='claude-opus-5-6'
