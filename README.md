@@ -2,7 +2,7 @@
   <img src="docs/melina.jpg" alt="I offer you an accord." width="86%">
 </p>
 
-<h1 align="center">Accord <sup>7 alpha</sup></h1>
+<h1 align="center">Accord</h1>
 
 <p align="center"><strong>Peer review and shared memory for coding agents.</strong></p>
 
