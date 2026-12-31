@@ -16,6 +16,32 @@
 
 ## Quickstart
 
+### Linux
+
+Linux supports the Rust dispatcher, gateway and protocol. The MCP advisor service requires Windows.
+
+On Ubuntu or Debian, install the prerequisites.
+
+```sh
+sudo apt update
+sudo apt install build-essential ca-certificates curl git
+if ! command -v cargo >/dev/null; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+  . "$HOME/.cargo/env"
+fi
+```
+
+Install the dispatcher and run the protocol check.
+
+```sh
+git clone https://github.com/zayedAlmansoori/accord.git
+cd accord
+cargo install --locked --path . --example accord-dispatch
+sh setup.sh
+```
+
+Expected output: `Verified 65536 bytes with 33 bytes of framing`.
+
 ### Windows
 
 1. [Download the ZIP](https://github.com/zayedAlmansoori/accord/archive/refs/heads/main.zip) and extract it.
@@ -23,14 +49,6 @@
 3. When **Ready** appears, [connect your clients](harness/README.md#connect-your-clients).
 
 [Setup options and troubleshooting](harness/README.md#windows-setup)
-
-### Protocol only
-
-Install [Rust](https://rustup.rs/) and run the demo from the repository root.
-
-```sh
-sh setup.sh
-```
 
 ## How it works
 
