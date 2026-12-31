@@ -43,6 +43,12 @@ One agent shares a plan with two independent advisors. It chooses which suggesti
 | [Harness](harness/) | MCP service for Codex, Claude Code and OpenCode on Windows |
 | [Learning](learning/) | Offline experiments with saved lessons |
 
+## How we tested
+
+Across several projects, we compared versions built with and without Accord. Reviewers judged each pair without knowing which version used Accord.
+
+Reviewers preferred the Accord version overall in every blind comparison. Across the projects, they noted a better feel, greater production readiness, fewer mistakes and more accurate results.
+
 ## Privacy
 
 Live consultations send plans and results to configured providers and may incur charges. Keep secrets and private data out of prompts. [Data handling](harness/README.md#local-data-and-boundaries)
