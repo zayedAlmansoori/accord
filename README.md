@@ -14,6 +14,14 @@
   <a href="#privacy">Privacy</a>
 </p>
 
+## Why Accord?
+
+I tested the same prompt with Claude alone, Codex alone, and several teams of agents. **The quality was the same across every setup.** Splitting tasks and passing fixes back and forth used about 30% more tokens.
+
+The first time I saw better results was when I stopped dividing up the work. In Accord, one agent owns the task. The others review its plan and suggest changes. The lead agent tests those suggestions and shares what worked.
+
+Of all the multi-agent setups I tested, this one delivered the best work and used the fewest tokens.
+
 ## Quickstart
 
 ### Linux
@@ -65,6 +73,8 @@ One agent shares a plan with two independent advisors. It chooses which suggesti
 Across several projects, we compared versions built with and without Accord. Reviewers judged each pair without knowing which version used Accord.
 
 Reviewers preferred the Accord version overall in every blind comparison. Across the projects, they noted a better feel, greater production readiness, fewer mistakes and more accurate results.
+
+**Try it on your own work.** Give the same agent the same prompt in two fresh copies of a project, once alone and once with Accord. Run the same checks, compare the results without labels, and count every agent’s tokens, including any fixes.
 
 ## Privacy
 
